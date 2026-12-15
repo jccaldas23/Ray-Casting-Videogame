@@ -1,8 +1,11 @@
 # include <OpenGL/gl.h>
 # include <OpenGL/glu.h>
 # include <GLUT/glut.h>
+# include <math.h>
+# define PI 3.1415926535
 
 float playerX, playerY; // Player's X and Y coordinates for position in the map
+float playerDeltaX, playerDeltaY, playerAngle; // Player's movement deltas and angle for direction
 
 void drawPlayer()
 {
@@ -11,6 +14,12 @@ void drawPlayer()
     glBegin(GL_POINTS); // Start drawing points
     glVertex2f(playerX, playerY); // Draw the player at the specified coordinates
     glEnd(); // End drawing points
+
+    glLineWidth(3); // Set the line width for the direction line
+    glBegin(GL_LINES); // Start drawing lines
+    glVertex2f(playerX, playerY); // Starting point of the line (player's position)
+    glVertex2f(playerX + playerDeltaX * 5, playerY + playerDeltaY * 5); // Ending point of the line (direction the player is facing)
+    glEnd(); // End drawing lines
 }
 
 int mapX = 8, mapY = 8, mapSize = 64; // Map dimensions and size of each cell
@@ -65,10 +74,30 @@ void display()
 
 void buttons(unsigned char key, int x, int y)
 {
-    if (key == 'w') playerY -= 5; // Move the player up
-    if (key == 'a') playerX -= 5; // move the player left
-    if (key == 's') playerY += 5; // Move the player down
-    if (key == 'd') playerX += 5; // Move the player right
+    if (key == 'w') {
+        playerX += playerDeltaX; // Move the player forward in the X direction
+        playerY += playerDeltaY; // Move the player forward in the Y direction
+    }
+    if (key == 'a') {
+        playerAngle -= 0.1; // Move the player left
+        if (playerAngle < 0) {
+            playerAngle += 2 * PI; // Wrap around if the angle goes below 0
+        }
+        playerDeltaX = cos(playerAngle) * 5; // Calculate the change in X based on the angle
+        playerDeltaY = sin(playerAngle) * 5; // Calculate the change in Y
+    }
+    if (key == 's') {
+        playerX -= playerDeltaX; // Move the player back in the X direction
+        playerY -= playerDeltaY; // Move the player back in the Y direction
+    }
+    if (key == 'd') {
+        playerAngle += 0.1; // Move the player right
+        if (playerAngle > 2 * PI) {
+            playerAngle -= 2 * PI; // Wrap around if the angle exceeds 2*PI
+        }
+        playerDeltaX = cos(playerAngle) * 5; // Calculate the change in X based on the angle
+        playerDeltaY = sin(playerAngle) * 5; // Calculate the change in Y
+    }
     glutPostRedisplay(); // Request a redraw of the scene
 }
 
@@ -81,6 +110,10 @@ void init()
     gluOrtho2D(0, 1024, 512, 0);
     // Initialize the player's position to (300, 300)
     playerX = 300; playerY = 300; 
+    // Calculate the initial change in X based on the angle
+    playerDeltaX = cos(playerAngle) * 5;
+    // Calculate the initial change in Y based on the angle 
+    playerDeltaY = sin(playerAngle) * 5; 
 }
 
 int main (int argc, char* argv[]) 
