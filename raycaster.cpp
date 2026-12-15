@@ -2,7 +2,7 @@
 # include <OpenGL/glu.h>
 # include <GLUT/glut.h>
 # include <math.h>
-# define PI 3.1415926535
+# define PI 3.1415926535f
 
 float playerX, playerY; // Player's X and Y coordinates for position in the map
 float playerDeltaX, playerDeltaY, playerAngle; // Player's movement deltas and angle for direction
@@ -17,8 +17,8 @@ void drawPlayer()
 
     glLineWidth(3); // Set the line width for the direction line
     glBegin(GL_LINES); // Start drawing lines
-    glVertex2f(playerX, playerY); // Starting point of the line (player's position)
-    glVertex2f(playerX + playerDeltaX * 5, playerY + playerDeltaY * 5); // Ending point of the line (direction the player is facing)
+    glVertex2i(playerX, playerY); // Starting point of the line (player's position)
+    glVertex2i(playerX + playerDeltaX * 5, playerY + playerDeltaY * 5); // Ending point of the line (direction the player is facing)
     glEnd(); // End drawing lines
 }
 
@@ -62,12 +62,63 @@ void drawMap2D()
     }
 }
 
+void drawRays3D() {
+    int ray, mapXCoord, mapYCoord, mapPosition, depthOfField; // Variables for raycasting calculations
+    float rayX, rayY, rayAngle, xOffset, yOffset; // Variables for ray position and direction
+
+    rayAngle = playerAngle; // Initialize the ray angle to the player's current angle
+    for (ray = 0; ray < 1; ray ++) {
+        // Check for the horizontal lines
+        depthOfField = 0; // Reset depth of field for each ray
+        float aTan = -1.0f / tan(rayAngle); // Calculate the slope of the ray
+
+        if (rayAngle > PI) { // Looking down
+            rayY = (((int) playerY >> 6) << 6) - 0.0001; // Calculate the Y position of the ray
+            rayX = (playerY - rayY) * aTan + playerX; // Calculate the X position of the ray based on the slope
+            yOffset = -64; // Set the Y offset for the ray
+            xOffset = -yOffset * aTan; // Calculate the X offset based on the slope
+        }
+        if (rayAngle < PI) { // Looking up
+            rayY = (((int) playerY >> 6) << 6) + 64; // Calculate the Y position of the ray
+            rayX = (playerY - rayY) * aTan + playerX; // Calculate the X position of the ray based on the slope
+            yOffset = 64; // Set the Y offset for the ray
+            xOffset = -yOffset * aTan; // Calculate the X offset based on the slope
+        }
+        if (rayAngle == 0 || rayAngle == PI) { // Looking straight left or right
+            rayX = playerX; // If the ray is perfectly horizontal, set the X position to the player's X
+            rayY = playerY; // Set the Y position to the player's Y
+            depthOfField = 8; // Set depth of field to maximum (no intersection)
+        }
+
+        while (depthOfField < 8) { // While ray hasn't hit a wall
+            mapXCoord = (int)(rayX) >> 6; // Calculate the map cell X coordinate
+            mapYCoord = (int)(rayY) >> 6; // Calculate the map cell Y coordinate
+            mapPosition = mapYCoord * mapX + mapXCoord; // Calculate the position in the map array
+            if (mapPosition < mapX * mapY && map[mapPosition] == 1) { // If the ray has hit a wall
+                depthOfField = 8; // Ray has hit a wall, exit the loop
+            } else { // Next line
+                rayX += xOffset; // Move the ray in the X direction
+                rayY += yOffset; // Move the ray in the Y direction
+                depthOfField += 1; // Increment the depth of field
+            }
+        }
+        glColor3f(0, 1, 0); // Set the color for the ray to green
+        glLineWidth(1); // Set the line width for the ray
+        glBegin(GL_LINES); // Start drawing lines
+        glVertex2i(playerX, playerY); // Starting point of the ray (player's position)
+        glVertex2i(rayX, rayY); // Ending point of the ray
+        glEnd(); // End drawing lines
+
+    }
+}
+
 // Function to display the scene
 void display()
 {
     // Clear the color and depth buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     drawMap2D(); // Call the function to draw the 2D map
+    drawRays3D(); // Call the function to draw the rays in 3D
     drawPlayer(); // Call the function to draw the player
     glutSwapBuffers();
 }
