@@ -73,6 +73,7 @@ float distance(float ax, float ay, float bx, float by, float angle) {
 void drawRays2D() {
     int ray, mapXCoord, mapYCoord, mapPosition, depthOfField; // Variables for raycasting calculations
     float rayX, rayY, rayAngle, xOffset, yOffset; // Variables for ray position and direction
+    float distanceToWall; // Variable to store the distance to the wall
 
     rayAngle = playerAngle - (30 * Deg); // Start the ray angle 30 degrees to the left of the player's angle
     if (rayAngle < 0) {
@@ -166,10 +167,12 @@ void drawRays2D() {
         if (verticalDistance < horizontalDistance) {
             rayX = verticalX; // Use the vertical intersection point
             rayY = verticalY; // Use the vertical intersection point
+            distanceToWall = verticalDistance; // Store the distance to the wall for shading or other calculations
         }
         if (horizontalDistance < verticalDistance) {
             rayX = horizontalX; // Use the horizontal intersection point
             rayY = horizontalY; // Use the horizontal intersection point
+            distanceToWall = horizontalDistance; // Store the distance to the wall for shading or other calculations
         }
         glColor3f(1, 0, 0); // Set the color for the ray to red
         glLineWidth(3); // Set the line width for the ray
@@ -178,9 +181,31 @@ void drawRays2D() {
         glVertex2i(rayX, rayY); // Ending point of the ray
         glEnd(); // End drawing lines
 
+        // **** Draw 3D walls ****
+        float correctedAngle = playerAngle - rayAngle; // Calculate the angle difference between the player's view and the ray
+        if (correctedAngle < 0) {
+            correctedAngle += 2 * PI; // Wrap around if the angle goes below 0
+        }
+        if (correctedAngle > 2 * PI) {
+            correctedAngle -= 2 * PI; // Wrap around if the angle goes above 2 * PI
+        }
+        distanceToWall = distanceToWall * cos(correctedAngle); // Correct the distance to the wall to avoid fish-eye distortion
+        float lineHeight = (mapSize * 320) / distanceToWall; // Calculate the height of the wall slice based on distance
+        if (lineHeight > 320) {
+            lineHeight = 320; // Limit the maximum height of the wall slice to 320 pixels
+        }
+        float lineOffset = 160 - lineHeight / 2; // Calculate the vertical offset for centering the wall slice
+        glLineWidth(8); // Set the line width for the wall slice
+        glBegin(GL_LINES); // Start drawing lines for the wall slice
+        glVertex2i(ray * 8 + 530, lineOffset); // Starting point of the wall slice (horizontal position based on ray index)
+        glVertex2i(ray * 8 + 530, lineOffset + lineHeight); // Ending point of the wall slice (vertical position based on calculated height)
+        glEnd(); // End drawing lines for the wall slice
+        
+        
+
         rayAngle += Deg; // Increment the ray angle for the next ray
         if (rayAngle < 0) {
-        rayAngle += 2 * PI; // Wrap around if the angle goes below 0
+            rayAngle += 2 * PI; // Wrap around if the angle goes below 0
         }
         if (rayAngle > 2 * PI) {
             rayAngle -= 2 * PI; // Wrap around if the angle goes above 2 * PI
