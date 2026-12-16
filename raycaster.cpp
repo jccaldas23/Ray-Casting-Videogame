@@ -168,13 +168,14 @@ void drawRays2D() {
             rayX = verticalX; // Use the vertical intersection point
             rayY = verticalY; // Use the vertical intersection point
             distanceToWall = verticalDistance; // Store the distance to the wall for shading or other calculations
+            glColor3f(0.9, 0, 0); // Set the color for the ray to red
         }
         if (horizontalDistance < verticalDistance) {
             rayX = horizontalX; // Use the horizontal intersection point
             rayY = horizontalY; // Use the horizontal intersection point
             distanceToWall = horizontalDistance; // Store the distance to the wall for shading or other calculations
+            glColor3f(0.7, 0, 0); // Set the color for the ray to red
         }
-        glColor3f(1, 0, 0); // Set the color for the ray to red
         glLineWidth(3); // Set the line width for the ray
         glBegin(GL_LINES); // Start drawing lines
         glVertex2i(playerX, playerY); // Starting point of the ray (player's position)
