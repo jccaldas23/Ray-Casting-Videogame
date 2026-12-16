@@ -5,6 +5,7 @@
 # define PI 3.1415926535f
 # define PI_Half PI / 2.0f
 # define PI_3Halfs 3.0f * PI / 2.0f
+# define Deg 0.017433f // One degree in radians (approximately)
 
 float playerX, playerY; // Player's X and Y coordinates for position in the map
 float playerDeltaX, playerDeltaY, playerAngle; // Player's movement deltas and angle for direction
@@ -69,14 +70,21 @@ float distance(float ax, float ay, float bx, float by, float angle) {
     return ( sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)) );
 }
 
-void drawRays3D() {
+void drawRays2D() {
     int ray, mapXCoord, mapYCoord, mapPosition, depthOfField; // Variables for raycasting calculations
     float rayX, rayY, rayAngle, xOffset, yOffset; // Variables for ray position and direction
 
-    rayAngle = playerAngle; // Initialize the ray angle to the player's current angle
-    for (ray = 0; ray < 1; ray ++) {
+    rayAngle = playerAngle - (30 * Deg); // Start the ray angle 30 degrees to the left of the player's angle
+    if (rayAngle < 0) {
+        rayAngle += 2 * PI; // Wrap around if the angle goes below 0
+    }
+    if (rayAngle > 2 * PI) {
+        rayAngle -= 2 * PI; // Wrap around if the angle goes above 2 * PI
+    }
 
-        // Check for the horizontal lines
+    for (ray = 0; ray < 60; ray ++) {
+
+        // **** Check for the horizontal lines ****
         depthOfField = 0; // Reset depth of field for each ray
         float horizontalDistance = 1000000, horizontalX = playerX, horizontalY = playerY; // Initialize horizontal distance and coordinates
         float aTan = -1.0f / tan(rayAngle); // Calculate the slope of the ray
@@ -116,7 +124,7 @@ void drawRays3D() {
         }
         
 
-        // Check for the vertical lines
+        // **** Check for the vertical lines ****
         depthOfField = 0; // Reset depth of field for each ray
         float verticalDistance = 1000000, verticalX = playerX, verticalY = playerY; // Initialize vertical distance and coordinates
         float nTan = - tan(rayAngle); // Calculate the slope of the ray
@@ -169,6 +177,14 @@ void drawRays3D() {
         glVertex2i(playerX, playerY); // Starting point of the ray (player's position)
         glVertex2i(rayX, rayY); // Ending point of the ray
         glEnd(); // End drawing lines
+
+        rayAngle += Deg; // Increment the ray angle for the next ray
+        if (rayAngle < 0) {
+        rayAngle += 2 * PI; // Wrap around if the angle goes below 0
+        }
+        if (rayAngle > 2 * PI) {
+            rayAngle -= 2 * PI; // Wrap around if the angle goes above 2 * PI
+        }
     }
 }
 
@@ -178,7 +194,7 @@ void display()
     // Clear the color and depth buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     drawMap2D(); // Call the function to draw the 2D map
-    drawRays3D(); // Call the function to draw the rays in 3D
+    drawRays2D(); // Call the function to draw the rays in 2D
     drawPlayer(); // Call the function to draw the player
     glutSwapBuffers();
 }
