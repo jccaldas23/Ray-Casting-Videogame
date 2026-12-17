@@ -218,16 +218,29 @@ void drawRays2D() {
     }
 }
 
+float frame1, frame2, framesPerSecond; // Variables for frame timing and FPS calculation
+
 // Function to display the scene
 void display()
 {
-    // Buttons
+    // **** Frames per second ****
+    frame2 = glutGet(GLUT_ELAPSED_TIME); // Get the current elapsed time in milliseconds
+    framesPerSecond = (frame2 - frame1) / 1000.0f; // Calculate the time difference between frames
+    if (framesPerSecond > 0.1f) {
+        framesPerSecond = 0.1f; // Prevent big jumps after pauses or window drags
+    }
+    frame1 = glutGet(GLUT_ELAPSED_TIME); // Update frame1 to the current time for the next frame
+
+    float moveSpeed = 200.0f; // Set the movement speed of the player (units per second)
+    float turnSpeed = 2.5f; // Set the turning speed of the player (radians per second)
+
+    // **** Buttons function ****
     if (Keys.w == 1) {
-        playerX += playerDeltaX; // Move the player forward in the X direction
-        playerY += playerDeltaY; // Move the player forward in the Y direction
+        playerX += cos(playerAngle) * moveSpeed * framesPerSecond; // Move the player forward in the X direction
+        playerY += sin(playerAngle) * moveSpeed * framesPerSecond; // Move the player forward in the Y direction
     }
     if (Keys.a == 1) {
-        playerAngle -= 0.1; // Move the player left
+        playerAngle -= turnSpeed * framesPerSecond; // Move the player left
         if (playerAngle < 0) {
             playerAngle += 2 * PI; // Wrap around if the angle goes below 0
         }
@@ -235,11 +248,11 @@ void display()
         playerDeltaY = sin(playerAngle) * 5; // Calculate the change in Y
     }
     if (Keys.s == 1) {
-        playerX -= playerDeltaX; // Move the player back in the X direction
-        playerY -= playerDeltaY; // Move the player back in the Y direction
+        playerX -= cos(playerAngle) * moveSpeed * framesPerSecond; // Move the player back in the X direction
+        playerY -= sin(playerAngle) * moveSpeed * framesPerSecond; // Move the player back in the Y direction
     }
     if (Keys.d == 1) {
-        playerAngle += 0.1; // Move the player right
+        playerAngle += turnSpeed * framesPerSecond; // Move the player right
         if (playerAngle > 2 * PI) {
             playerAngle -= 2 * PI; // Wrap around if the angle exceeds 2*PI
         }
