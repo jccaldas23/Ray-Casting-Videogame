@@ -7,6 +7,10 @@
 # define PI_3Halfs 3.0f * PI / 2.0f
 # define Deg 0.017433f // One degree in radians (approximately)
 
+typedef struct {
+    int w, a, s, d; // Structure to hold the state of movement keys (W, A, S, D)
+} ButtonKeys; ButtonKeys Keys; // Create an instance of the ButtonKeys structure
+
 float playerX, playerY; // Player's X and Y coordinates for position in the map
 float playerDeltaX, playerDeltaY, playerAngle; // Player's movement deltas and angle for direction
 
@@ -217,26 +221,12 @@ void drawRays2D() {
 // Function to display the scene
 void display()
 {
-    // Clear the color and depth buffers
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    drawMap2D(); // Call the function to draw the 2D map
-    drawRays2D(); // Call the function to draw the rays in 2D
-    drawPlayer(); // Call the function to draw the player
-    glutSwapBuffers();
-}
-
-void resize(int width, int height) 
-{
-    glutReshapeWindow(1024, 512);
-}
-
-void buttons(unsigned char key, int x, int y)
-{
-    if (key == 'w') {
+    // Buttons
+    if (Keys.w == 1) {
         playerX += playerDeltaX; // Move the player forward in the X direction
         playerY += playerDeltaY; // Move the player forward in the Y direction
     }
-    if (key == 'a') {
+    if (Keys.a == 1) {
         playerAngle -= 0.1; // Move the player left
         if (playerAngle < 0) {
             playerAngle += 2 * PI; // Wrap around if the angle goes below 0
@@ -244,11 +234,11 @@ void buttons(unsigned char key, int x, int y)
         playerDeltaX = cos(playerAngle) * 5; // Calculate the change in X based on the angle
         playerDeltaY = sin(playerAngle) * 5; // Calculate the change in Y
     }
-    if (key == 's') {
+    if (Keys.s == 1) {
         playerX -= playerDeltaX; // Move the player back in the X direction
         playerY -= playerDeltaY; // Move the player back in the Y direction
     }
-    if (key == 'd') {
+    if (Keys.d == 1) {
         playerAngle += 0.1; // Move the player right
         if (playerAngle > 2 * PI) {
             playerAngle -= 2 * PI; // Wrap around if the angle exceeds 2*PI
@@ -257,6 +247,52 @@ void buttons(unsigned char key, int x, int y)
         playerDeltaY = sin(playerAngle) * 5; // Calculate the change in Y
     }
     glutPostRedisplay(); // Request a redraw of the scene
+
+    // Clear the color and depth buffers
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    drawMap2D(); // Call the function to draw the 2D map
+    drawRays2D(); // Call the function to draw the rays in 2D
+    drawPlayer(); // Call the function to draw the player
+    glutSwapBuffers();
+}
+
+void ButtonDown(unsigned char key, int x, int y) 
+{
+    if (key == 'w') {
+        Keys.w = 1; // Set the state of the 'W' key to pressed
+    }
+    if (key == 'a') {
+        Keys.a = 1; // Set the state of the 'A' key to pressed
+    }
+    if (key == 's') {
+        Keys.s = 1; // Set the state of the 'S' key to pressed
+    }
+    if (key == 'd') {
+        Keys.d = 1; // Set the state of the 'D' key to pressed
+    }
+    glutPostRedisplay(); // Request a redraw of the scene
+}
+
+void ButtonUp(unsigned char key, int x, int y) 
+{
+    if (key == 'w') {
+        Keys.w = 0; // Set the state of the 'W' key to released
+    }
+    if (key == 'a') {
+        Keys.a = 0; // Set the state of the 'A' key to released
+    }
+    if (key == 's') {
+        Keys.s = 0; // Set the state of the 'S' key to released
+    }
+    if (key == 'd') {
+        Keys.d = 0; // Set the state of the 'D' key to released
+    }
+    glutPostRedisplay(); // Request a redraw of the scene
+}
+
+void resize(int width, int height) 
+{
+    glutReshapeWindow(1024, 512);
 }
 
 // Function to initialize OpenGl and set up the projection matrix
@@ -282,7 +318,7 @@ int main (int argc, char* argv[])
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
     // Set the initial window size to 800x600 pixels
     glutInitWindowSize(1024, 510);
-    //
+    // Set the initial window position on the screen to (200,200)
     glutInitWindowPosition(200,200);
     // Create a window with the title "KmiloC - Game"
     glutCreateWindow("KmiloC - Game");
@@ -290,10 +326,12 @@ int main (int argc, char* argv[])
     init();
     // Register the display callback function to handle rendering
     glutDisplayFunc(display);
-    // 
+    // Register the reshape callback function to handle window resizing
     glutReshapeFunc(resize);
     // Register the keyboard callback function to handle key presses
-    glutKeyboardFunc(buttons);
+    glutKeyboardFunc(ButtonDown);
+    // Register the keyboard callback function to handle key releases
+    glutKeyboardUpFunc(ButtonUp);
     // Enter the GLUT main loop, which handles events and rendering
     glutMainLoop();
 }
