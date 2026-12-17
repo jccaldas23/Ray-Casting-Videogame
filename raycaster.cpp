@@ -30,10 +30,10 @@ int map[] =
 {
     1,1,1,1,1,1,1,1,
     1,0,1,0,0,0,0,1,
-    1,0,1,0,0,0,0,1,
-    1,0,1,0,0,0,0,1,
+    1,0,0,0,1,0,0,1,
+    1,0,1,0,1,0,0,1,
     1,0,0,0,0,0,0,1,
-    1,0,0,0,0,1,0,1,
+    1,1,0,0,0,1,0,1,
     1,0,0,0,0,0,0,1,
     1,1,1,1,1,1,1,1
 };
@@ -225,6 +225,11 @@ void display()
     glutSwapBuffers();
 }
 
+void resize(int width, int height) 
+{
+    glutReshapeWindow(1024, 512);
+}
+
 void buttons(unsigned char key, int x, int y)
 {
     if (key == 'w') {
@@ -276,13 +281,17 @@ int main (int argc, char* argv[])
     // Set the display mode to double buffering and RGBA color
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
     // Set the initial window size to 800x600 pixels
-    glutInitWindowSize(800, 600);
+    glutInitWindowSize(1024, 510);
+    //
+    glutInitWindowPosition(200,200);
     // Create a window with the title "KmiloC - Game"
     glutCreateWindow("KmiloC - Game");
     // Call the initialization function to set up OpenGL state
     init();
     // Register the display callback function to handle rendering
     glutDisplayFunc(display);
+    // 
+    glutReshapeFunc(resize);
     // Register the keyboard callback function to handle key presses
     glutKeyboardFunc(buttons);
     // Enter the GLUT main loop, which handles events and rendering
