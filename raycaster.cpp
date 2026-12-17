@@ -231,13 +231,43 @@ void display()
     }
     frame1 = glutGet(GLUT_ELAPSED_TIME); // Update frame1 to the current time for the next frame
 
-    float moveSpeed = 200.0f; // Set the movement speed of the player (units per second)
+    float moveSpeed = 50.0f; // Set the movement speed of the player (units per second)
     float turnSpeed = 2.5f; // Set the turning speed of the player (radians per second)
+
+    // **** Collision detection offsets and grid cells ****
+    // Use a negative X probe when facing left, or a positive X probe when facing right
+    int xo = 0;
+    if (playerDeltaX < 0) {
+        xo = -20; // Adjust the X offset for rendering based on the player's direction
+    } else {
+        xo = 20; // Adjust the X offset for rendering based on the player's direction
+    }
+    // Use a negative Y probe when facing up, or a positive Y probe when facing down (uses playerDeltaY, not X)
+    int yo = 0;
+    if (playerDeltaY < 0) {
+        yo = -20; // Set negative Y buffer when moving/facing up
+    } else {
+        yo = 20; // Set positive Y buffer when moving/facing down
+    }
+    // Calculate the player's grid position and  X offsets for collision detection
+    int playerGridX = playerX / mapSize; // Current map column containing the player center
+    int playerGridX_Add_Xo = (playerX + xo) / mapSize; // Map column ahead along the X offset
+    int playerGridX_Sub_Xo = (playerX - xo) / mapSize; // Map column behind along the X offset
+    // Calculate the player's grid position and  Y offsets for collision detection
+    int playerGridY = playerY / mapSize; // Current map row containing the player center
+    int playerGridY_Add_Yo = (playerY + yo) / mapSize; // Map row ahead along the Y offset
+    int playerGridY_Sub_Yo = (playerY - yo) / mapSize; // Map row behind along the Y offset
 
     // **** Buttons function ****
     if (Keys.w == 1) {
-        playerX += cos(playerAngle) * moveSpeed * framesPerSecond; // Move the player forward in the X direction
-        playerY += sin(playerAngle) * moveSpeed * framesPerSecond; // Move the player forward in the Y direction
+        // Check open floor (0) ahead in X before stepping forward horizontally
+        if (map[playerGridY * mapX + playerGridX_Add_Xo] == 0) {
+            playerX += playerDeltaX * moveSpeed * framesPerSecond; // Move the player forward in the X direction
+        }
+        // Check open floor (0) ahead in Y independently so player can slide along X walls
+        if (map[playerGridY_Add_Yo * mapX + playerGridX] == 0) {
+            playerY += playerDeltaY * moveSpeed * framesPerSecond; // Move the player forward in the Y direction
+        }
     }
     if (Keys.a == 1) {
         playerAngle -= turnSpeed * framesPerSecond; // Move the player left
@@ -248,8 +278,14 @@ void display()
         playerDeltaY = sin(playerAngle) * 5; // Calculate the change in Y
     }
     if (Keys.s == 1) {
-        playerX -= cos(playerAngle) * moveSpeed * framesPerSecond; // Move the player back in the X direction
-        playerY -= sin(playerAngle) * moveSpeed * framesPerSecond; // Move the player back in the Y direction
+        // Check open floor (0) behind in X before backing up horizontally
+        if (map[playerGridY * mapX + playerGridX_Sub_Xo] == 0) {
+            playerX -= playerDeltaX * moveSpeed * framesPerSecond; // Move the player backward in the X direction
+        }
+        // Check open floor (0) behind in Y independently so player can slide when backing up
+        if (map[playerGridY_Sub_Yo * mapX + playerGridX] == 0) {
+            playerY -= playerDeltaY * moveSpeed * framesPerSecond; // Move the player backward in the Y direction
+        }
     }
     if (Keys.d == 1) {
         playerAngle += turnSpeed * framesPerSecond; // Move the player right
@@ -316,7 +352,7 @@ void init()
     // Set up the projection matrix for 2D rendering
     gluOrtho2D(0, 1024, 512, 0);
     // Initialize the player's position to (300, 300)
-    playerX = 300; playerY = 300; 
+    playerX = 300; playerY = 300; playerAngle = 90 * Deg; 
     // Calculate the initial change in X based on the angle
     playerDeltaX = cos(playerAngle) * 5;
     // Calculate the initial change in Y based on the angle 
